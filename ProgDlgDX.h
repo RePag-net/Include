@@ -58,6 +58,17 @@ namespace RePag
       FLOAT dpiY;
     } STDeviceResources;
     //---------------------------------------------------------------------------------------------------------------------------------------
+    typedef struct STFont
+    {
+      const WCHAR* fontFamilyName;
+      IDWriteFontCollection* fontCollection;
+      DWRITE_FONT_WEIGHT fontWeight;
+      DWRITE_FONT_STYLE fontSytle;
+      DWRITE_FONT_STRETCH fontStretch;
+      float fontSize;
+      const WCHAR* localeName;
+    } STFont;
+    //---------------------------------------------------------------------------------------------------------------------------------------
     class __declspec(dllimport) COElement
     {
       private:
@@ -74,12 +85,10 @@ namespace RePag
       protected:
         VMEMORY vmMemory;
         HWND hWndElement;
-        HANDLE htEffect_Timer;
         long lHeight;
         long lWidth;
         POINT ptPosition;
         D2D1_COLOR_F crfBackground;
-        ID2D1SolidColorBrush* ifBackColor;
         RECT rclDirty;
         DXGI_PRESENT_PARAMETERS dxgiPresent;
         void __vectorcall WM_Create_Element(_In_ HWND hWnd);
@@ -116,14 +125,12 @@ namespace RePag
         void __vectorcall SetBackgroundColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
         void __vectorcall SetBackgroundColor(_In_ D2D1_COLOR_F& crfBackgroundA);
         void __vectorcall GetBackgroundColor(_Out_ D2D1_COLOR_F& crfBackgroundA);
-        void __vectorcall Effect_Timer(_In_ bool bStart, _In_ unsigned long ulInterval_msek, _In_ void CALLBACK fnEffect_Timer(COElement*, bool bTimerOrWaitFired));
-
     };
     //---------------------------------------------------------------------------------------------------------------------------------------
     class __declspec(dllimport) CODialog : public COElement
     {
-      friend LRESULT CALLBACK WndProc_Dialog(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-      friend DWORD WINAPI thWM_Command_Dialog(_In_ void* pvParam);
+        friend LRESULT CALLBACK WndProc_Dialog(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+        friend DWORD WINAPI thWM_Command_Dialog(_In_ void* pvParam);
 
       private:
         struct STWindowConstraction
@@ -183,14 +190,15 @@ namespace RePag
 
       protected:
         void __vectorcall COGraphicV(_In_ const VMEMORY vmMemory, _In_ const char* pcClassName, _In_ const char* pcWindowName, _In_ unsigned int uiElementA,
-                                      _In_ STDeviceResources* pstDeviceResourcesA);
-        HANDLE heRender;
+                                     _In_ STDeviceResources* pstDeviceResourcesA);
+        COElement* pMainElement;
 
       public:
         VMEMORY __vectorcall COFreiV(void);
         void __vectorcall WindowStyle(_In_ DWORD dwWindowStyleA);
         void __vectorcall ExtendStyle(_In_ DWORD dwExtendStyleA);
-        void __vectorcall CreateWindowGraphic(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
+        void __vectorcall CreateWindowGraphic(_In_ COElement* pMainElementA, _In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA,
+                                              _In_ long lPos_x, _In_ long lPos_y);
         unsigned int __vectorcall IDElement(void);
         void __vectorcall SetVisible(_In_ bool bVisible);
         bool __vectorcall Visible(void);
@@ -198,20 +206,32 @@ namespace RePag
     //---------------------------------------------------------------------------------------------------------------------------------------
     class __declspec(dllimport) COGraphicGroup : public COGraphic
     {
-      friend LRESULT CALLBACK WndProc_GraphicGroup(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-      friend DWORD WINAPI thWM_Command_GraphicGroup(_In_ void* pvParam);
+        friend LRESULT CALLBACK WndProc_GraphicGroup(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+        friend DWORD WINAPI thWM_Command_GraphicGroup(_In_ void* pvParam);
 
       private:
-        void __vectorcall WM_Size(LPARAM lParam);
-        void __vectorcall WM_Command_GrafikGruppe(_In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+        IDWriteTextFormat* ifText;
+        D2D1_COLOR_F crfText;
+        ID2D1SolidColorBrush* ifTextColor;
+        void __vectorcall OnRender(void);
+        void __vectorcall OnPaint(void);
+        void __vectorcall WM_Create(void);
+        void __vectorcall WM_Size(_In_ LPARAM lParam);
+        void __vectorcall WM_Command_GraphicGroup(_In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
       protected:
 
       public:
         void __vectorcall COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiDElementA,
                                           _In_ STDeviceResources* pstDeviceResourcesA);
+        VMEMORY __vectorcall COFreiV(void);
         void __vectorcall CreteWindowInGroup(_In_ COGraphic* pGraphic, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
         void(__vectorcall* pfnWM_Command)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
+        void(__vectorcall* pfnOnRender)(_In_ COGraphicGroup* pSwitchGroup);
+        void __vectorcall SetFont(_In_ STFont& stFont);
+        void __vectorcall SetTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+        void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& crfTextA);
+        void __vectorcall DrawText(_In_z_ const wchar_t* wcInhalt, _In_ size_t szBytes_Text, _In_ const D2D1_RECT_F& rcfText);
         void __vectorcall SetVisible(_In_ bool bVisible);
     };
     //---------------------------------------------------------------------------------------------------------------------------------------

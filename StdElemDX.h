@@ -107,16 +107,16 @@ namespace RePag
 		constexpr BYTE SBI_CHARACTER_HEIGHT = 16;
 		constexpr BYTE SBI_ALL = 31;
 
-		typedef struct STFont
-		{
-			const WCHAR* fontFamilyName;
-			IDWriteFontCollection* fontCollection;
-			DWRITE_FONT_WEIGHT fontWeight;
-			DWRITE_FONT_STYLE fontSytle;
-			DWRITE_FONT_STRETCH fontStretch;
-			float fontSize;
-			const WCHAR* localeName;
-		} STFont;
+		//typedef struct STFont
+		//{
+		//	const WCHAR* fontFamilyName;
+		//	IDWriteFontCollection* fontCollection;
+		//	DWRITE_FONT_WEIGHT fontWeight;
+		//	DWRITE_FONT_STYLE fontSytle;
+		//	DWRITE_FONT_STRETCH fontStretch;
+		//	float fontSize;
+		//	const WCHAR* localeName;
+		//} STFont;
 		//---------------------------------------------------------------------------------------------------------------------------------------
 		class __declspec(dllimport) COText : public COGraphic
 		{
@@ -137,8 +137,6 @@ namespace RePag
 																	_In_ unsigned int uiIDElementA, _In_ STDeviceResources* pstDeviceResourcesA);
 
 			public:
-				void __vectorcall COTextV(_In_ const VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
-																	_In_ STDeviceResources* pstDeviceResourcesA);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall SetFont(STFont& stFont);
 				void __vectorcall SetTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
@@ -173,8 +171,6 @@ namespace RePag
 																	_In_ unsigned int uiIDElementA, _In_ STDeviceResources* pstDeviceResourcesA);
 
 			public:
-				void __vectorcall COSelectV(_In_ const VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
-																	_In_ STDeviceResources* pstDeviceResourcesA);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall SetSelectTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
 				void __vectorcall SetSelectTextColor(_In_ D2D1_COLOR_F& crfSelectTextA);
@@ -202,6 +198,7 @@ namespace RePag
 				void __vectorcall WM_Size(_In_ LPARAM lParam);
 				void __vectorcall WM_SetFocus(void);
 				void __vectorcall WM_KeyDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
+				void __vectorcall WM_Command(_In_ WPARAM wParam);
 				void __vectorcall WM_LButtonDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
 				void __vectorcall WM_ContexMenu(_In_ LPARAM lParam);
 				void __vectorcall WM_MouseMove(_In_ WPARAM wParam, _In_ LPARAM lParam);
@@ -297,7 +294,7 @@ namespace RePag
 		class __declspec(dllimport) COScrollBar : public COGraphic
 		{
 
-			friend LRESULT CALLBACK WndProc_ScrollBar(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+				friend LRESULT CALLBACK WndProc_ScrollBar(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
 			private:
 				bool bHorizontal;
@@ -337,8 +334,8 @@ namespace RePag
 				void __vectorcall WM_Create(void);
 				void __vectorcall WM_Size(_In_ LPARAM lParam);
 				void __vectorcall WM_MouseMove(_In_ WPARAM wParam, _In_ LPARAM lParam);
-				void __vectorcall WM_MouseLeave(void);
 				void __vectorcall WM_MouseOver(_In_ WPARAM wParam, _In_ LPARAM lParam);
+				void __vectorcall WM_MouseLeave(void);
 				void __vectorcall WM_LButtonDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
 				void __vectorcall WM_LButtonUp(_In_ WPARAM wParam, _In_ LPARAM lParam);
 				void __vectorcall WM_VScroll(_In_ WPARAM wParam);
@@ -349,7 +346,7 @@ namespace RePag
 			public:
 				void __vectorcall COScrollBarV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
 																			 _In_ STDeviceResources* pstDeviceResources, bool bHorizontalA);
-			VMEMORY __vectorcall COFreiV(void);
+				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall GetScrollInfo(_In_ STScrollInfo& siScrollInfoA);
 				void __vectorcall SetScrollInfo(_In_ STScrollInfo& siScrollInfoA);
 				void __vectorcall ScaleArrowThumb(_In_ float fScale);
@@ -372,6 +369,7 @@ namespace RePag
 				void __vectorcall SetThumbColor_Click(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
 				void __vectorcall SetThumbColor_Click(_In_ D2D1_COLOR_F& crfThumb_ClickA);
 				void __vectorcall OnPaint(void);
+
 		};
 		//---------------------------------------------------------------------------------------------------------------------------------------
 		__declspec(dllimport) COScrollBar* __vectorcall COScrollBarV(_In_z_ const char* pcWindowName, _In_ unsigned int uiIDElement,
@@ -381,7 +379,7 @@ namespace RePag
 		//---------------------------------------------------------------------------------------------------------------------------------------
 		class __declspec(dllimport) COTextBox : public COSelect
 		{
-				friend LRESULT CALLBACK WndProc_TextBox(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+			friend LRESULT CALLBACK WndProc_TextBox(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
 			private:
 
@@ -517,8 +515,8 @@ namespace RePag
 		//---------------------------------------------------------------------------------------------------------------------------------------
 		class __declspec(dllimport) COPassword : public COEditLine
 		{
-			friend LRESULT CALLBACK WndProc_Password(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-			friend void CALLBACK Timer_Caret_Password(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
+				friend LRESULT CALLBACK WndProc_Password(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+				friend void CALLBACK Timer_Caret_Password(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
 
 			private:
 				COStringA* vasPassword;
@@ -531,7 +529,8 @@ namespace RePag
 			protected:
 
 			public:
-				void __vectorcall COPasswordV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA);
+				void __vectorcall COPasswordV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
+																			_In_ STDeviceResources* pstDeviceResources);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall Text(_In_z_ const char* pcText);
 				void __vectorcall OnPaint(void);
@@ -545,21 +544,35 @@ namespace RePag
 		class __declspec(dllimport) COButton : public COText
 		{
 				friend LRESULT CALLBACK WndProc_Button(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+				friend void CALLBACK Timer_Button(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
+				friend DWORD WINAPI thRender_Button(void* pvParam);
 
 			private:
-				D2D1_COLOR_F crfText_1;
-				ID2D1SolidColorBrush* ifTextColor_1;
+				HANDLE htTimer_Button;
+				HANDLE he2Render[2];
+				HANDLE hRenderThread;
+				bool bThreadEnd;
+				bool bBlink;
 				D2D1_COLOR_F crfText_Focus;
-				ID2D1SolidColorBrush* ifTextColor_Focus;
-				ID2D1SolidColorBrush* ifBackgroundColor_1;
-				ID2D1SolidColorBrush* ifBackgroundColor_2;
-				ID2D1SolidColorBrush* ifBackgroundColor_3;
+				ID2D1RoundedRectangleGeometry* ifButtom;
+				float fEdgeRadius_X;
+				float fEdgeRadius_Y;
+				bool bLinearGradient_LButton;
+				ID2D1LinearGradientBrush* ifLinearGradientBrush;
+				D2D1_POINT_2F ptfStartPoint;
+				D2D1_POINT_2F ptfEndPoint;
 
 			protected:
-				bool bActive;
-				D2D1_COLOR_F crfBackground_1;
-				D2D1_COLOR_F crfBackground_2;
-				D2D1_COLOR_F crfBackground_3;
+				bool bEnabled;
+				bool bLinearGradient;
+				D2D1_COLOR_F crfButtonColor_1_0;
+				D2D1_COLOR_F crfButtonColor_1_1;
+				D2D1_COLOR_F crfButtonColor_2_0;
+				D2D1_COLOR_F crfButtonColor_2_1;
+				D2D1_COLOR_F crfButtonColor_3;
+				ID2D1SolidColorBrush* ifButtonColor;
+				D2D1_COLOR_F crfGradientStopsColor_0;
+				D2D1_COLOR_F crfGradientStopsColor_1;
 				void __vectorcall OnRender(void);
 				void __vectorcall WM_Create(void);
 				void __vectorcall WM_Size(_In_ LPARAM lParam);
@@ -581,19 +594,26 @@ namespace RePag
 				void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& crfTextA);
 				void __vectorcall SetTextColor_Focus(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
 				void __vectorcall SetTextColor_Focus(_In_ D2D1_COLOR_F& crfTextA);
-				void __vectorcall SetBackgroundColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall SetBackgroundColor(_In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall SetBackgroundColor_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall SetBackgroundColor_1(_In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall SetBackgroundColor_2(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall SetBackgroundColor_2(_In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall SetBackgroundColor_3(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall SetBackgroundColor_3(_In_ D2D1_COLOR_F& crfBackgroundA);
+				void __vectorcall SetButtonColor_1_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall SetButtonColor_1_0(_In_ D2D1_COLOR_F& crfButtonColor);
+				void __vectorcall SetButtonColor_1_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall SetButtonColor_1_1(_In_ D2D1_COLOR_F& crfButtonColor);
+				void __vectorcall SetButtonColor_2_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall SetButtonColor_2_0(_In_ D2D1_COLOR_F& crfButtonColor);
+				void __vectorcall SetButtonColor_2_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall SetButtonColor_2_1(_In_ D2D1_COLOR_F& crfButtonColor);
+				void __vectorcall SetButtonColor_3(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall SetButtonColor_3(_In_ D2D1_COLOR_F& crfButtonColor);
+				void __vectorcall LinearGradient(_In_ bool bLinearGradientA);
+				void __vectorcall StartPoint(D2D1_POINT_2F ptfStartPointA);
+				void __vectorcall EndPoint(D2D1_POINT_2F ptfEndPointA);
 				void __vectorcall Label(const char* pcLabel);
-				void __vectorcall SetActive(_In_ bool bActiveA);
-				bool __vectorcall Active(void);
-				void __vectorcall Lock(void);
-				void __vectorcall Release(void);
+				void __vectorcall Enable(_In_ bool bEnable);
+				void __vectorcall Edge(_In_ float fRadius_X, _In_ float fRadius_Y);
+				void __vectorcall BlinkPeriod(_In_ unsigned long ulPeriod_msec);
+				void __vectorcall Blink_Stop(void);
+				void __vectorcall Blink_Go(void);
+				void __vectorcall OnPaint(void);
 
 		};
 		//---------------------------------------------------------------------------------------------------------------------------------------
@@ -603,8 +623,8 @@ namespace RePag
 		//---------------------------------------------------------------------------------------------------------------------------------------
 		class __declspec(dllimport) COLookupBox : public COListBox
 		{
-			friend LRESULT CALLBACK WndProc_LookupBox(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-			friend LRESULT CALLBACK WndProc_Entry(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+				friend LRESULT CALLBACK WndProc_LookupBox(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+				friend LRESULT CALLBACK WndProc_Entry(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
 			private:
 				class COEntry : public COButton
@@ -631,24 +651,24 @@ namespace RePag
 						void __vectorcall WM_MouseOver(_In_ LPARAM lParam);
 						void __vectorcall OnRender(void);
 
-					protected:
+				protected:
 
-					public:
-						void __vectorcall COEntryV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
-																			 _In_ COLookupBox* pLookupBoxA, _In_ STDeviceResources* pstDeviceResourcesA);
-						VMEMORY __vectorcall COFreiV(void);
-						void __vectorcall ButtonSize(void);
-						void __vectorcall Geometry(void);
-						void __vectorcall OnPaint(void);
-						void __vectorcall Text(_In_z_ char* pcText);
-						void __vectorcall Lock(void);
-						void __vectorcall Release(void);
-						D2D1_COLOR_F crfButton;
-						D2D1_COLOR_F crfButton_Move;
-						D2D1_COLOR_F crfButton_Click;
-						D2D1_COLOR_F crfArrow;
-						D2D1_COLOR_F crfArrow_Move;
-						D2D1_COLOR_F crfArrow_Click;
+				public:
+					void __vectorcall COEntryV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
+																		 _In_ COLookupBox* pLookupBoxA, _In_ STDeviceResources* pstDeviceResourcesA);
+					VMEMORY __vectorcall COFreiV(void);
+					void __vectorcall ButtonSize(void);
+					void __vectorcall Geometry(void);
+					void __vectorcall OnPaint(void);
+					void __vectorcall Text(_In_z_ char* pcText);
+					void __vectorcall Lock(void);
+					void __vectorcall Release(void);
+					D2D1_COLOR_F crfButton;
+					D2D1_COLOR_F crfButton_Move;
+					D2D1_COLOR_F crfButton_Click;
+					D2D1_COLOR_F crfArrow;
+					D2D1_COLOR_F crfArrow_Move;
+					D2D1_COLOR_F crfArrow_Click;
 				}; COEntry* eEntry;
 				unsigned char ucHeight_Entry;
 				void __vectorcall WM_Create(void);
@@ -683,14 +703,14 @@ namespace RePag
 				void __vectorcall SetArrowColor_Move(_In_ D2D1_COLOR_F& crfArrow_MoveA);
 				void __vectorcall SetArrowColor_Click(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
 				void __vectorcall SetArrowColor_Click(_In_ D2D1_COLOR_F& crfArrow_ClickA);
-				void __vectorcall Lock(void);
-				void __vectorcall Release(void);
+				void __vectorcall Enable(_In_ bool bEnable);
 				void __vectorcall Text(_In_z_ char* pcText);
 				bool __vectorcall SetSelectIndex(_In_ unsigned char ucIndex);
 				bool __vectorcall SearchAndSetEntry(_In_ COStringA* vasEnum, _In_ unsigned char& ucIndexA);
 				void __vectorcall OnPaint(void);
 
 		};
+		//---------------------------------------------------------------------------------------------------------------------------------------
 		__declspec(dllimport) COLookupBox* __vectorcall COLookupBoxV(const char* pcWindowName, unsigned int uiIDElement,
 																																 _In_ STDeviceResources* pstDeviceResources);
 		__declspec(dllimport) COLookupBox* __vectorcall COLookupBoxV(VMEMORY vmMemory, const char* pcWindowName, unsigned int uiIDElement,
@@ -700,7 +720,7 @@ namespace RePag
 		{
 				friend LRESULT CALLBACK WndProc_Switch(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
-			private:
+				private:
 				bool bOn;
 				void __vectorcall WM_LButtonUp(_In_ WPARAM wParam, _In_ LPARAM lParam);
 
@@ -737,7 +757,7 @@ namespace RePag
 			private:
 				class COTwo_waySwitch : public COSwitch
 				{
-					friend LRESULT CALLBACK WndProc_Two_waySwitch(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+						friend LRESULT CALLBACK WndProc_Two_waySwitch(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
 					private:
 						COSwitchGroup* pSwitchGroup;
@@ -774,31 +794,34 @@ namespace RePag
 				//void __vectorcall COTabellenKopfV(VMEMORY vmSpeicher, const char* pcFensterName, unsigned int uiIDElementA, unsigned char ucSchalteranzahl);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall CreateSwitchInGroup(_In_ unsigned char ucSchalterA, _In_ long lHoheA, _In_ long lBreiteA, _In_ long lPos_x, _In_ long lPos_y);
-				void __vectorcall SetAllSwitch_Off(void);
-				void __vectorcall SetAllSwitch_Active(_In_ bool bAktiv);
+				void __vectorcall SetAllSwitch_On(_In_ bool bOn);
 				unsigned char __vectorcall SelectSwitch(void);
-				void __vectorcall Lock(void);
-				void __vectorcall Release(void);
+				void __vectorcall Enable(_In_ bool bEnable);
+				void __vectorcall Edge(_In_ float fRadius_X, _In_ float fRadius_Y);
 				void(__vectorcall* pfnChangeColumnWidth)(_In_ HWND hWndTabelle, _In_ unsigned char ucSpalte, _In_ long lBreite);
 				void __vectorcall Switch_Label(_In_ unsigned char ucSwitchA, _In_z_ const char* pcLabel);
 				void __vectorcall Switch_Label_On(_In_ unsigned char ucSwitchA, _In_z_ const char* pcLabel);
 				void __vectorcall Switch_Label_Off(_In_ unsigned char ucSwitchA, _In_z_ const char* pcLabel);
 				void __vectorcall Switch_SetSwitch(_In_ unsigned char ucSwitchA, _In_ bool bOn);
-				bool __vectorcall Switch_Active(_In_ unsigned char ucSwitchA);
-				void __vectorcall Switch_SetActive(_In_ unsigned char ucSwitchA, _In_ bool bActive);
+				bool __vectorcall Switch_IsEnabled(_In_ unsigned char ucSwitchA);
+				void __vectorcall Switch_Enable(_In_ unsigned char ucSwitchA, _In_ bool bEnable);
 				void __vectorcall Switch_SetGroup(_In_ unsigned char ucSwitchA, _In_ bool bGroup);
 				void __vectorcall Switch_SetWidth(_In_ unsigned char ucSwitchA, _In_ long lWidthA);
 				void __vectorcall Switch_SetVisible(_In_ unsigned char ucSwitchA, _In_ bool bVisible);
 				bool __vectorcall Switch_IsOn(_In_ unsigned char ucSwitchA);
 				void __vectorcall Switch_Font(_In_ unsigned char ucSwitchA, _In_ STFont& stFont);
 				void __vectorcall Switch_SetBackgroundColor(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Switch_SetBackgroundColor(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall Switch_SetBackgroundColor_1(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Switch_SetBackgroundColor_1(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall Switch_SetBackgroundColor_2(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Switch_SetBackgroundColor_2(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfBackgroundA);
-				void __vectorcall Switch_SetBackgroundColor_3(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Switch_SetBackgroundColor_3(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfBackgroundA);
+				void __vectorcall Switch_SetBackgroundColor(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
+				void __vectorcall Switch_SetButtonColor_1_0(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Switch_SetButtonColor_1_0(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
+				void __vectorcall Switch_SetButtonColor_1_1(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Switch_SetButtonColor_1_1(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
+				void __vectorcall Switch_SetButtonColor_2_0(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Switch_SetButtonColor_2_0(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
+				void __vectorcall Switch_SetButtonColor_2_1(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Switch_SetButtonColor_2_1(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
+				void __vectorcall Switch_SetButtonColor_3(_In_ unsigned char ucSwitchA, _In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Switch_SetButtonColor_3(_In_ unsigned char ucSwitchA, _In_ D2D1_COLOR_F& crfSwitchColor);
 				long& __vectorcall Switch_Pos_X(_In_ unsigned char ucSwitchA, _Out_ long& lPos_x);
 				long& __vectorcall Switch_Pos_Y(_In_ unsigned char ucSwitchA, _Out_ long& lPos_y);
 				void __vectorcall Switch_NewPosition(_In_ unsigned char ucSwitchA, _In_ long lPos_x, _In_ long lPos_y);
@@ -806,11 +829,11 @@ namespace RePag
 				void __vectorcall Switch_pfnWM_LButtonUp(_In_ unsigned char ucSwitchA, void(__vectorcall* pfnSwitch_WM_LButtonUp)(COSwitch*));
 				void __vectorcall Switch_pfnWM_LButtonDown(_In_ unsigned char ucSwitchA, void(__vectorcall* pfnSwitch_WM_LButtonDown)(COSwitch*));
 				void(__vectorcall* pfnOnRender)(_In_ COSwitchGroup* pSwitchGroup);
+				void __vectorcall OnPaint(void);
 				void __vectorcall SetFont(STFont& stFont);
 				void __vectorcall SetTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& stTextA);
+				void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& crfTextA);
 				void __vectorcall DrawText(_In_z_ const wchar_t* wcInhalt, _In_ size_t szBytes_Text, _In_ const D2D1_RECT_F& rcfText);
-				void __vectorcall OnPaint(void);
 
 		};
 		//---------------------------------------------------------------------------------------------------------------------------------------
@@ -842,6 +865,7 @@ namespace RePag
 
 			public:
 				void __vectorcall COProgressBarV(_In_ VMEMORY vmSpeicher, _In_z_ const char* pcFensterName, _In_ unsigned int uiIDElementA, _In_ STDeviceResources* pstDeviceResources);
+				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall SetPosition_Max(_In_ unsigned long ulPosition);
 				void __vectorcall SetPosition_Min(_In_ unsigned long ulPosition);
 				void __vectorcall SetPosition(_In_ unsigned long ulPositionA);
@@ -866,60 +890,60 @@ namespace RePag
 			private:
 				class COEditDate : public COEditLine
 				{
-					friend LRESULT CALLBACK WndProc_EditDate(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-					friend void CALLBACK Timer_Caret_EditDate(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
+					 friend LRESULT CALLBACK WndProc_EditDate(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+					 friend void CALLBACK Timer_Caret_EditDate(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
 
-					private:
-						float fButtonSize;
-						float fButton_left;
-						float fButton_top;
-						BYTE ucDirty;
-						bool bMouseTracking;
-						TRACKMOUSEEVENT stTrackMouseEvent;
-						ID2D1RectangleGeometry* ifButton;
-						ID2D1SolidColorBrush* ifButtonColor;
-						ID2D1PathGeometry* ifArrow;
-						ID2D1SolidColorBrush* ifArrowColor;
-						CODate* pCalendar;
-						void __vectorcall WM_Create(void);
-						void __vectorcall WM_Size(_In_ LPARAM lParam);
-						void __vectorcall WM_SetFocus(void);
-						void __vectorcall WM_KillFocus(void);
-						bool __vectorcall WM_Command_EditDate(_In_ WPARAM wParam);
-						void __vectorcall WM_KeyDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
-						void __vectorcall WM_Char(_In_ WPARAM wParam);
-						void __vectorcall WM_LButtonUp(_In_ WPARAM wParam, _In_ LPARAM lParam);
-						void __vectorcall WM_LButtonDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
-						void __vectorcall WM_LButtonDBClick(_In_ LPARAM lParam);
-						void __vectorcall WM_MouseMove(_In_ LPARAM wParam, _In_ WPARAM lParam);
-						void __vectorcall WM_MouseLeave(void);
-						void __vectorcall WM_MouseOver(_In_ LPARAM lParam);
-						void __vectorcall ButtonSize(void);
-						void __vectorcall OnRender(_In_ bool bCaret);
-						void __vectorcall DeleteCaretPos(void);
-						void __vectorcall DeSelect(void);
-						bool __vectorcall DateTextToSYSTEMTIME(_In_ SYSTEMTIME& stSystemTime, _In_ unsigned char& ucPosition_DateTime);
-						bool __vectorcall TimeTextToSYSTEMTIME(_In_ SYSTEMTIME& stSystemTime, _In_ unsigned char& ucPosition_DateTime);
-						bool __vectorcall TextToSYSTEMTIME(void);
+					 private:
+						 float fButtonSize;
+						 float fButton_left;
+							float fButton_top;
+							BYTE ucDirty;
+							bool bMouseTracking;
+							TRACKMOUSEEVENT stTrackMouseEvent;
+							ID2D1RectangleGeometry* ifButton;
+							ID2D1SolidColorBrush* ifButtonColor;
+							ID2D1PathGeometry* ifArrow;
+							ID2D1SolidColorBrush* ifArrowColor;
+							CODate* pCalendar;
+							void __vectorcall WM_Create(void);
+							void __vectorcall WM_Size(_In_ LPARAM lParam);
+							void __vectorcall WM_SetFocus(void);
+							void __vectorcall WM_KillFocus(void);
+							bool __vectorcall WM_Command_EditDate(_In_ WPARAM wParam);
+							void __vectorcall WM_KeyDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
+							void __vectorcall WM_Char(_In_ WPARAM wParam);
+							void __vectorcall WM_LButtonUp(_In_ WPARAM wParam, _In_ LPARAM lParam);
+							void __vectorcall WM_LButtonDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
+							void __vectorcall WM_LButtonDBClick(_In_ LPARAM lParam);
+							void __vectorcall WM_MouseMove(_In_ LPARAM wParam, _In_ WPARAM lParam);
+							void __vectorcall WM_MouseLeave(void);
+							void __vectorcall WM_MouseOver(_In_ LPARAM lParam);
+							void __vectorcall ButtonSize(void);
+							void __vectorcall OnRender(_In_ bool bCaret);
+							void __vectorcall DeleteCaretPos(void);
+							void __vectorcall DeSelect(void);
+							bool __vectorcall DateTextToSYSTEMTIME(_In_ SYSTEMTIME& stSystemTime, _In_ unsigned char& ucPosition_DateTime);
+							bool __vectorcall TimeTextToSYSTEMTIME(_In_ SYSTEMTIME& stSystemTime, _In_ unsigned char& ucPosition_DateTime);
+							bool __vectorcall TextToSYSTEMTIME(void);
 
-					protected:
+					 protected:
 
-					public:
-						void __vectorcall COEditDateV(_In_ VMEMORY vmSpeicher, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA, _In_ CODate* pDateA,
-																					_In_ STDeviceResources* pstDeviceResources);
-						// Note: five numbers uiIDElement, because COEditDate and COListBox !!!
-						VMEMORY __vectorcall COFreiV(void);
-						void __vectorcall OnPaint(void);
-						void __vectorcall DateTimeText(void);
-						COStringA asFormat_Date;
-						COStringA asFormat_Time;
-						bool bNewMask;
-						D2D1_COLOR_F crfButton;
-						D2D1_COLOR_F crfButton_Move;
-						D2D1_COLOR_F crfButton_Click;
-						D2D1_COLOR_F crfArrow;
-						D2D1_COLOR_F crfArrow_Move;
-						D2D1_COLOR_F crfArrow_Click;
+					 public:
+						 void __vectorcall COEditDateV(_In_ VMEMORY vmSpeicher, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA, _In_ CODate* pDateA,
+							  													 _In_ STDeviceResources* pstDeviceResources);
+						 // Note: five numbers uiIDElement, because COEditDate and COListBox !!!
+						 VMEMORY __vectorcall COFreiV(void);
+						 void __vectorcall OnPaint(void);
+						 void __vectorcall DateTimeText(void);
+						 COStringA asFormat_Date;
+						 COStringA asFormat_Time;
+						 bool bNewMask;
+						 D2D1_COLOR_F crfButton;
+						 D2D1_COLOR_F crfButton_Move;
+						 D2D1_COLOR_F crfButton_Click;
+						 D2D1_COLOR_F crfArrow;
+						 D2D1_COLOR_F crfArrow_Move;
+						 D2D1_COLOR_F crfArrow_Click;
 
 				}; COEditDate* edEditDate;
 				COListBox* lbMonth;
@@ -1029,9 +1053,13 @@ namespace RePag
 		{
 				friend LRESULT CALLBACK WndProc_Light(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 				friend void CALLBACK Timer_Light(_In_ void* pvParam, _In_ bool bTimerOrWaitFired);
+				friend DWORD WINAPI thRender_Light(void* pvParam);
 
 			private:
-				HANDLE heBlink;
+				HANDLE htTimer_Light;
+				HANDLE he2Render[2];
+				HANDLE hRenderThread;
+				bool bThreadEnd;
 				bool bLight_On;
 				float fEllipseRadius_X;
 				float fEllipseRadius_Y;
@@ -1040,13 +1068,16 @@ namespace RePag
 				D2D1_POINT_2F ptfRadialGradientOriginOffset;
 				float fRadialGradientRadius_X;
 				float fRadialGradientRadius_Y;
-				D2D1_COLOR_F crfLight_1;
-				D2D1_COLOR_F crfLight_2;
-				ID2D1SolidColorBrush* ifLight_1;
-				ID2D1SolidColorBrush* ifLight_2;
+				D2D1_COLOR_F crfLight_1_0;
+				D2D1_COLOR_F crfLight_2_1;
+				ID2D1SolidColorBrush* ifLight_1_0;
+				ID2D1SolidColorBrush* ifLight_2_1;
 				D2D1_ELLIPSE ellipse;
 				ID2D1EllipseGeometry* ifEllipseLight;
-				void __vectorcall OnRender(_In_ bool bBlink);
+				D2D1_COLOR_F crfStroke;
+				ID2D1SolidColorBrush* ifStroke;
+				float fStroke_Width;
+				void __vectorcall OnRender(_In_ bool bLight_On);
 				void __vectorcall WM_Create(void);
 				void __vectorcall WM_Size(_In_ LPARAM lParam);
 
@@ -1056,10 +1087,13 @@ namespace RePag
 				void __vectorcall COLightV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
 																	 _In_ STDeviceResources* pstDeviceResources);
 				VMEMORY __vectorcall COFreiV(void);
-				void __vectorcall Lightcolor_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Lightcolor_1(_In_ D2D1_COLOR_F& crfLightColor);
-				void __vectorcall Lightcolor_2(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
-				void __vectorcall Lightcolor_2(_In_ D2D1_COLOR_F& crfLightColor);
+				void __vectorcall Lightcolor_1_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Lightcolor_1_0(_In_ D2D1_COLOR_F& crfLightColor);
+				void __vectorcall Lightcolor_2_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Lightcolor_2_1(_In_ D2D1_COLOR_F& crfLightColor);
+				void __vectorcall Strokecolor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+				void __vectorcall Strokecolor(_In_ D2D1_COLOR_F& crfStrokeColor);
+				void __vectorcall StokeWidth(_In_ float fStroke);
 				void __vectorcall EllipseRadius(_In_ float fRadius_X, _In_ float fRadius_Y);
 				void __vectorcall RadialGradientCenter(_In_ float fCenter_X, _In_ float fCenter_Y);
 				void __vectorcall RadialGradientCenter(_In_ D2D1_POINT_2F ptfCenter);
