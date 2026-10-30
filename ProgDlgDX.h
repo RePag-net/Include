@@ -31,6 +31,8 @@ SOFTWARE.
 #include <dxgi1_6.h>
 #include <dwrite_3.h>
 //-------------------------------------------------------------------------------------------------------------------------------------------
+#define WM_INITPAINT WM_USER
+//-------------------------------------------------------------------------------------------------------------------------------------------
 namespace RePag
 {
   namespace DirectX
@@ -91,17 +93,16 @@ namespace RePag
         D2D1_COLOR_F crfBackground;
         RECT rclDirty;
         DXGI_PRESENT_PARAMETERS dxgiPresent;
-        void __vectorcall WM_Create_Element(_In_ HWND hWnd);
-        inline void __vectorcall ThreadSafe_Begin(void);
-        inline void __vectorcall ThreadSafe_End(void);
-        void __vectorcall COElementV(_In_ const VMEMORY vmMemoryA, _In_ STDeviceResources* pstDeviceResourcesA);
-
         STDeviceResources* pstDeviceResources;
         ID2D1DeviceContext6* ifD2D1Context6;
         IDXGISwapChain4* ifDXGISwapChain4;
         ID2D1Bitmap1* ifd2dBitmap1;
         IDXGISurface2* ifDXGIBackBuffer;
+        void __vectorcall WM_Create_Element(_In_ HWND hWnd);
+        inline void __vectorcall ThreadSafe_Begin(void);
+        inline void __vectorcall ThreadSafe_End(void);
         void __vectorcall CreateWindowSizeDependentResources(void);
+        void __vectorcall COElementV(_In_ const VMEMORY vmMemoryA, _In_ STDeviceResources* pstDeviceResourcesA);
 
       public:
         VMEMORY __vectorcall COFreiV(void);
@@ -124,7 +125,7 @@ namespace RePag
         void __vectorcall ChangeWindowPosition(_In_ long lPos_x, _In_ long lPos_y);
         void __vectorcall SetBackgroundColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
         void __vectorcall SetBackgroundColor(_In_ D2D1_COLOR_F& crfBackgroundA);
-        void __vectorcall GetBackgroundColor(_Out_ D2D1_COLOR_F& crfBackgroundA);
+        D2D1_COLOR_F& __vectorcall GetBackgroundColor(_Out_ D2D1_COLOR_F& crfBackgroundA);
     };
     //---------------------------------------------------------------------------------------------------------------------------------------
     class __declspec(dllimport) CODialog : public COElement
@@ -142,17 +143,31 @@ namespace RePag
           WNDCLASSEX wndClass;
         };
         STWindowConstraction* vstWindowConstraction;
-        long lReturn;
         bool bModal;
+        bool bLinearGradient;
+        long lReturn;
         DWORD dwThreadID;
+        IDWriteTextFormat* ifText;
+        D2D1_COLOR_F crfText;
+        ID2D1SolidColorBrush* ifTextColor;
+        D2D1_COLOR_F crfGradient_1_0;
+        D2D1_COLOR_F crfGradient_2_1;
+        ID2D1SolidColorBrush* ifBackground;
+        ID2D1LinearGradientBrush* ifLinearGradientBrush;
+        D2D1_POINT_2F ptfStartPoint;
+        D2D1_POINT_2F ptfEndPoint;
+        D2D1_GRADIENT_STOP gs2GradientStops[2];
+        float fEdgeRadius_X;
+        float fEdgeRadius_Y;
+        void __vectorcall OnRender(void);
+        void __vectorcall InitPaint(void);
+        void __vectorcall OnPaint(void);
         void __vectorcall WM_Size(LPARAM lParam);
         void __vectorcall WM_Move_Dialog(void);
-        void __vectorcall WM_Paint_Dialog(void);
         void __vectorcall WM_Command_Dialog(_In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
         LRESULT(CALLBACK* pfnWndProc_DLGDialog)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
 
       protected:
-        void __vectorcall WM_Create(void);
         void __vectorcall WindowStyle(_In_ DWORD dwFensterStilA);
         void __vectorcall ExtendStyle(_In_ DWORD dwErweitertStilA);
         void __vectorcall WindowTitel(_In_ const char* pcFensterTitel);
@@ -166,12 +181,22 @@ namespace RePag
         void __vectorcall CODialogV(_In_ const VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ bool bModalA,
                                     _In_ LRESULT CALLBACK WndProc_DLG(HWND, unsigned int, WPARAM, LPARAM), _In_ STDeviceResources* pstDeviceResourcesA);
         VMEMORY __vectorcall COFreiV(void);
+        void(__vectorcall* pfnOnRender)(_In_ CODialog* pDialog);
         LRESULT(CALLBACK* pfnWndProc_Dialog)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
         void(__vectorcall* pfnWM_Move)(_In_ CODialog*, LPARAM);
         void(__vectorcall* pfnWM_Command)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
         void __vectorcall CreateWindowDialog(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
         long __vectorcall SetVisible(_In_ bool bSichtbar, _In_ unsigned char ucAusrichtung, _In_ long lRuckgabeA);
         void __vectorcall Close(void);
+        void __vectorcall SetFont(_In_ STFont& stFont);
+        void __vectorcall SetTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+        void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& crfTextA);
+        void __vectorcall DrawText(_In_z_ const wchar_t* wcInhalt, _In_ size_t szBytes_Text, _In_ const D2D1_RECT_F& rcfText);
+        void __vectorcall SetLinearGradient(_In_ bool bLinearGradientA);
+        bool __vectorcall GetLinearGradient(void);
+        void __vectorcall LinearGradientStartPoint(_Out_ D2D1_POINT_2F& ptfStartPointA);
+        void __vectorcall LinearGradientEndPoint(_Out_ D2D1_POINT_2F& ptfEndPointA);
+        void __vectorcall GradientStops(_Out_ D2D1_GRADIENT_STOP GradientStopsA[2]);
 
     };
     //---------------------------------------------------------------------------------------------------------------------------------------
@@ -191,17 +216,19 @@ namespace RePag
       protected:
         void __vectorcall COGraphicV(_In_ const VMEMORY vmMemory, _In_ const char* pcClassName, _In_ const char* pcWindowName, _In_ unsigned int uiElementA,
                                      _In_ STDeviceResources* pstDeviceResourcesA);
-        COElement* pMainElement;
+        void __vectorcall Background(void);
+        bool __vectorcall Background_Dialog(ID2D1GradientStopCollection*& ifGradientStops, D2D1_POINT_2F& ptfStartPoint, D2D1_POINT_2F& ptfEndPoint);
+        void __vectorcall Background_Rectangle(ID2D1GradientStopCollection*& ifGradientStops, D2D1_POINT_2F& ptfStartPoint, D2D1_POINT_2F& ptfEndPoint);
 
       public:
         VMEMORY __vectorcall COFreiV(void);
         void __vectorcall WindowStyle(_In_ DWORD dwWindowStyleA);
         void __vectorcall ExtendStyle(_In_ DWORD dwExtendStyleA);
-        void __vectorcall CreateWindowGraphic(_In_ COElement* pMainElementA, _In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA,
-                                              _In_ long lPos_x, _In_ long lPos_y);
+        void __vectorcall CreateWindowGraphic(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
         unsigned int __vectorcall IDElement(void);
         void __vectorcall SetVisible(_In_ bool bVisible);
         bool __vectorcall Visible(void);
+        bool bGraphicGroup;
     };
     //---------------------------------------------------------------------------------------------------------------------------------------
     class __declspec(dllimport) COGraphicGroup : public COGraphic
@@ -210,12 +237,22 @@ namespace RePag
         friend DWORD WINAPI thWM_Command_GraphicGroup(_In_ void* pvParam);
 
       private:
+        bool bLinearGradient;
         IDWriteTextFormat* ifText;
         D2D1_COLOR_F crfText;
         ID2D1SolidColorBrush* ifTextColor;
+        D2D1_COLOR_F crfGradient_1_0;
+        D2D1_COLOR_F crfGradient_2_1;
+        ID2D1SolidColorBrush* ifBackground;
+        ID2D1LinearGradientBrush* ifLinearGradientBrush;
+        D2D1_POINT_2F ptfStartPoint;
+        D2D1_POINT_2F ptfEndPoint;
+        D2D1_GRADIENT_STOP gs2GradientStops[2];
+        float fEdgeRadius_X;
+        float fEdgeRadius_Y;
         void __vectorcall OnRender(void);
+        void __vectorcall InitPaint(void);
         void __vectorcall OnPaint(void);
-        void __vectorcall WM_Create(void);
         void __vectorcall WM_Size(_In_ LPARAM lParam);
         void __vectorcall WM_Command_GraphicGroup(_In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
@@ -226,13 +263,18 @@ namespace RePag
                                           _In_ STDeviceResources* pstDeviceResourcesA);
         VMEMORY __vectorcall COFreiV(void);
         void __vectorcall CreteWindowInGroup(_In_ COGraphic* pGraphic, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
-        void(__vectorcall* pfnWM_Command)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
         void(__vectorcall* pfnOnRender)(_In_ COGraphicGroup* pSwitchGroup);
+        void(__vectorcall* pfnWM_Command)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
         void __vectorcall SetFont(_In_ STFont& stFont);
         void __vectorcall SetTextColor(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
         void __vectorcall SetTextColor(_In_ D2D1_COLOR_F& crfTextA);
         void __vectorcall DrawText(_In_z_ const wchar_t* wcInhalt, _In_ size_t szBytes_Text, _In_ const D2D1_RECT_F& rcfText);
         void __vectorcall SetVisible(_In_ bool bVisible);
+        void __vectorcall SetLinearGradient(_In_ bool bLinearGradientA);
+        bool __vectorcall GetLinearGradient(void);
+        void __vectorcall LinearGradientStartPoint(_Out_ D2D1_POINT_2F& ptfStartPointA);
+        void __vectorcall LinearGradientEndPoint(_Out_ D2D1_POINT_2F& ptfEndPointA);
+        void __vectorcall GradientStops(_Out_ D2D1_GRADIENT_STOP GradientStopsA[2]);
     };
     //---------------------------------------------------------------------------------------------------------------------------------------
     __declspec(dllimport) COGraphicGroup* __vectorcall COGraphicGroupV(_In_ const char* pcWindowName, _In_ unsigned int uiIDElement,
