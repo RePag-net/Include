@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: Menu.h
 For more information see https://github.com/RePag-net/Include
@@ -28,10 +28,10 @@ SOFTWARE.
 #define MenuH
 //---------------------------------------------------------------------------
 #define IDM_AUSSCHNEIDEN                    11001
-#define IDM_CUT                             11001
 #define IDM_KOPIEREN                        11002
-#define IDM_COPY                            11002
 #define IDM_EINFUGEN                        11003
+#define IDM_CUT                             11001
+#define IDM_COPY                            11002
 #define IDM_PASTE                           11003
 #define IDM_DS_LOSCHEN                      11004
 #define IDM_DS_EINFUGEN                     11005
@@ -41,9 +41,13 @@ SOFTWARE.
 #define IDM_DATEI_OFFNEN                    11009
 #define IDM_DATEI_SPEICHERN                 11010
 #define IDM_DATEI_SPEICHERNUNTER            11011
+#define IDM_FILE_OPEN                       11009
+#define IDM_FILE_SAVE                       11010
+#define IDM_FILE_SAVE_AS                    11011
 #define IDM_DATEI_LADEN                     11012
 #define IDM_DATEI_ENTFERNEN                 11013
-#define IDM_BILDFORMAT                      11014
+#define IDM_FILE_DELETE                     11013
+#define IDM_IMAGEROTATION                   11014
 #define IDM_DATUM                           11015
 #define IDM_INFO_SPEICHER                   11016
 #define IDM_INFO_CORE                       11017
