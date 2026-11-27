@@ -39,6 +39,7 @@ constexpr BYTE ZR_LADEN = 4;
 constexpr BYTE ZR_LOSCHEN = 8;
 constexpr BYTE AR_DELETE = 8;
 constexpr BYTE ZR_SENDEN = 16;
+constexpr BYTE AR_SEND = 16;
 constexpr BYTE ZR_SPEICHERN = 32;
 constexpr BYTE AR_SAVE = 32;
 constexpr BYTE ZR_SONDER_1 = 16;

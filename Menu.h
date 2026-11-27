@@ -34,10 +34,15 @@ SOFTWARE.
 #define IDM_COPY                            11002
 #define IDM_PASTE                           11003
 #define IDM_DS_LOSCHEN                      11004
+#define IDM_DR_DELETE                       11004
 #define IDM_DS_EINFUGEN                     11005
+#define IDM_DR_INSERT                       11005
 #define IDM_DS_ANDERN                       11006
+#define IDM_DR_CHANGE                       11006
 #define IDM_DS_SENDEN                       11007
+#define IDM_DR_SEND                         11007
 #define IDM_DF_ANSEHEN                      11008
+#define IDM_DF_VIEW                         11008
 #define IDM_DATEI_OFFNEN                    11009
 #define IDM_DATEI_SPEICHERN                 11010
 #define IDM_DATEI_SPEICHERNUNTER            11011

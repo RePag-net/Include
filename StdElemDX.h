@@ -260,7 +260,7 @@ namespace RePag
 				void __vectorcall SetEnable(_In_ bool bEnable);
 				void __vectorcall Text(_In_ char* pcText);
 				void __vectorcall SetCharacter_Max(_In_ unsigned long ulCharacter);
-				unsigned long __vectorcall Character_Max(void);
+				unsigned long __vectorcall GetCharacter_Max(void);
 				void __vectorcall CharacterSpecification(_In_ unsigned char ucCharacterSpecificationA);
 				void __vectorcall CharacterMask(_In_ const char* pcCharacterMask);
 				COStringA* __vectorcall CharacterMask(_Out_ COStringA* pasCharacterMask);
@@ -496,6 +496,7 @@ namespace RePag
 				void __vectorcall WM_KeyDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
 				void __vectorcall WM_Char(_In_ WPARAM wParam);
 				void __vectorcall Select_Delete(void);
+				unsigned long ulCharacter_max;
 
 			protected:
 
@@ -505,6 +506,8 @@ namespace RePag
 																			// Note: three numbers uiIDElement, because COScrollBars by COTextBox!!!
 				void(__vectorcall* pfnWM_Char_ShiftReturn)(_In_ COEditBox*);
 				COStringA* __vectorcall Content(_Out_ COStringA* vasInhaltA);
+				void __vectorcall SetCharacter_Max(_In_ unsigned long ulCharacter);
+				unsigned long __vectorcall GetCharacter_Max(void);
 				void __vectorcall OnPaint(void);
 
 		};
@@ -814,7 +817,8 @@ namespace RePag
 				void __vectorcall COSwitchGroupV(_In_ VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
 																				 _In_ unsigned char ucNumberOfSwitches, _In_ unsigned char ucWechselmodus, _In_ STDeviceResources* pstDeviceResourcesA);
 																				// Note: one uiIDElement for each switch plus one for group !!!
-				//void __vectorcall COTabellenKopfV(VMEMORY vmSpeicher, const char* pcFensterName, unsigned int uiIDElementA, unsigned char ucSchalteranzahl);
+				void __vectorcall COTableHeadV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
+																			 _In_ unsigned char ucNumberOfSwitches, _In_ STDeviceResources* pstDeviceResourcesA);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall CreateSwitchInGroup(_In_ unsigned char ucSchalterA, _In_ long lHoheA, _In_ long lBreiteA, _In_ long lPos_x, _In_ long lPos_y);
 				void __vectorcall SetAllSwitch_On(_In_ bool bOn);
