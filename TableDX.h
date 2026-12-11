@@ -31,7 +31,7 @@ namespace RePag
 	namespace DirectX
 	{
 		//---------------------------------------------------------------------------------------------------------------------------------------
-		constexpr USHORT TX_UNANDERBAR = 32;
+		constexpr USHORT TXF_UNCHANGEABLE = 32;
 		constexpr USHORT TXF_KOMMA_1 = 64;
 		constexpr USHORT TXF_KOMMA_2 = 192;
 		constexpr USHORT TXF_KOMMA_3 = 128;
@@ -51,8 +51,8 @@ namespace RePag
 		//constexpr USHORT TXF_BASIS_2 = 32768;
 
 		constexpr USHORT TXF_DATETIME = 64;
-		constexpr USHORT TXF_DATUM = 128;
-		constexpr USHORT TXF_ZEIT = 256;
+		constexpr USHORT TXF_DATE = 128;
+		constexpr USHORT TXF_TIME = 256;
 		constexpr USHORT TXF_DATUMINTERN = 512;
 		constexpr USHORT TXF_DATUMEXTERN = 1024;
 		constexpr USHORT TXF_DATUMZEITINTERN = 2048;
@@ -97,8 +97,14 @@ namespace RePag
 		class __declspec(dllimport) COTabBasis : public COGraphic
 		{
 			friend LRESULT CALLBACK WndProc_Table(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+			friend void __vectorcall frInputLine_WM_Char_Escape(_In_ COEditLine* pezInput);
 
 			private:
+			struct STFileField
+			{
+				unsigned long ulBytes;
+				VMBLOCK vbData;
+			};
 			HMENU hMenu;
 			float fTextLine_maxwidth;
 			unsigned long ulRow_Worksheet;
@@ -107,38 +113,26 @@ namespace RePag
 			unsigned char ucAdditionalColumns;
 			unsigned char ucHeadHeight;
 			unsigned char ucLineHeight;
-			unsigned char ucSelectColumn;
-			unsigned long ulSelectRow;
+			unsigned char ucColumnSelect;
+			unsigned long ulRowSelect;
 			bool bInsert;
 			bool bFieldChange;
 			bool bSelected;
 			bool bView;
-			bool bAktive;
+			bool bActive;
 			bool bHeadActive;
+			RECT rcl2Dirty[2];
+			char cRowStatus;
 			unsigned char ucColumnMax;
 			STField* vstFieldsOld;
 			unsigned char ucRights;
 			COStringA asNewValue;
 			COEditLine* elInput;
 			COEditBox* ebInput;
-			COListBox* lbInput;
+			COLookupBox* lbInput;
 			COImage* imInput;
 			CODate* daInput;
-			struct STFileField
-			{
-				unsigned long ulBytes;
-				VMBLOCK vbData;
-			};
 			STFileField stFileField;
-			struct STInputSize
-			{
-				long lHeight;
-				long lWidth;
-			};
-			STInputSize stSize_Editbox;
-			STInputSize stSize_Listbox;
-			STInputSize stSize_Image;
-			STInputSize stSize_Date;
 			COStringA asFileName;
 			VMBLOCK vbBool_true;
 			VMBLOCK vbBool_false;
@@ -153,9 +147,10 @@ namespace RePag
 			D2D1_COLOR_F crfText;
 			ID2D1SolidColorBrush* ifTextColor;
 			D2D1_COLOR_F crfCell_Even;
-			ID2D1SolidColorBrush* ifCellColor_Even;
 			D2D1_COLOR_F crfCell_Odd;
-			ID2D1SolidColorBrush* ifCellColor_Odd;
+			D2D1_COLOR_F crfCell_Selected;
+			D2D1_COLOR_F crfCell_Delete;
+			ID2D1SolidColorBrush* ifCellColor;
 			void __vectorcall OnRender(void);
 			void __vectorcall OnRender_Comma4(_In_ COStringA& asFieldValue, _In_ unsigned long& ulRow, _In_ unsigned char& ucColumn);
 			void __vectorcall OnRender_Comma4_80(_In_ COStringA& asFieldValue, _In_ unsigned long& ulRow, _In_ unsigned char& ucColumn);
@@ -165,7 +160,7 @@ namespace RePag
 			void __vectorcall WM_Create(void);
 			void __vectorcall WM_Size(_In_ LPARAM lParam);
 			void __vectorcall WM_KeyDown(_In_ WPARAM wParam);
-			bool __vectorcall WM_Command(_In_ WPARAM wParam);
+			bool __vectorcall WM_Command(_In_ WPARAM wParam, _In_ LPARAM lParam);
 			void __vectorcall WM_ContexMenu(_In_ LPARAM lParam);
 			void __vectorcall WM_VScroll(_In_ WPARAM wParam);
 			void __vectorcall WM_HScroll(_In_ WPARAM wParam);
@@ -175,10 +170,10 @@ namespace RePag
 			void __vectorcall InsertRollback(void);
 			void __vectorcall ChangeRollback(void);
 			bool __vectorcall ChangeValue(_In_ bool bInput);
-			void __vectorcall ChangeValue_Comma4(void);
-			void __vectorcall ChangeValue_Comma4_80(void);
-			void __vectorcall ChangeValue_Time(void);
-			void __vectorcall ChangeValue_Date(void);
+			bool __vectorcall ChangeValue_Comma4(void);
+			bool __vectorcall ChangeValue_Comma4_80(void);
+			bool __vectorcall ChangeValue_Time(void);
+			bool __vectorcall ChangeValue_Date(void);
 			void __vectorcall ChangeValue_File(void);
 			void __vectorcall ErrorMessage(_In_ COStringA* vasMessage);
 			void __vectorcall DeleteChange(void);
@@ -230,22 +225,25 @@ namespace RePag
 			void __vectorcall Input_Escape(void);
 			bool __vectorcall GetTextPoint(_In_ char* pcText, _In_ unsigned long ulTextLength, _Out_ D2D_SIZE_F& szfTextPoint);
 			inline long __vectorcall FloatToLong(_In_ float fNumber);
+			void __vectorcall ChangeSizeVisibleScrollBars(void);
 			bool(__vectorcall* pfnServerConnected)(COTabBasis*);
 			bool(__vectorcall* pfnDSSend)(COTabBasis*);
 
 
 			protected:
-			VMEMORY vmTable;
-			unsigned char ucNumberOfColumns;
-			unsigned char* vucFieldTyp;
-			COSwitchGroup* sgHead;
 			struct STColumn
 			{
 				long lWidth;
 				unsigned short usFormat;
-				unsigned char ucTextAlignment;
+				unsigned char ucIndex;
+				COStringA asEnum;
+				COStringA asContent;
 			};
 			STColumn* vstColumns;
+			VMEMORY vmTable;
+			unsigned char ucNumberOfColumns;
+			unsigned char* vucFieldTyp;
+			COSwitchGroup* sgHead;
 			void __vectorcall COTabBasisV(_In_ VMEMORY vmMemory, _In_z_ const char* pcClassName, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
 																		_In_ unsigned long ulRow_WorksheetA, _In_ unsigned char ucColumns, _In_ STDeviceResources* pstDeviceResourcesA);
 
@@ -270,9 +268,10 @@ namespace RePag
 			void __vectorcall InputLine_CharacterMask(_In_ const char* pcCharacterMask);
 			void __vectorcall InputLine_SetCharacter_Max(_In_ unsigned long ulCharacter);
 			void __vectorcall InputLine_Size(_In_ long lHeightA, _In_ long lWidthA);
-			void __vectorcall InputListBox_Text(_In_ char* pcText);
-			unsigned char __vectorcall InputListBox_SelectIndex(void);
-			bool __vectorcall InputListBox_SearchAndSetEnum(_Out_ COStringA* vasEnum, _Out_ unsigned char& ucIndex);
+			void __vectorcall LookupBox_SetText(_In_ unsigned char ucColumn, _In_ char* pcText);
+			unsigned char __vectorcall LookupBox_GetSelectIndex(_In_ unsigned char ucColumn);
+			COStringA& __vectorcall LookupBox_GetSelectEnum(_In_ unsigned char ucColumn, _Out_ COStringA& asEnum);
+			bool __vectorcall LookupBox_SearchAndSetEnum(_In_ COStringA* vasEnum, _Out_ unsigned char& ucIndex);
 			void __vectorcall InputEditBox_Size(_In_ long lHeightA, _In_ long lWidthA);
 			void __vectorcall InputEditBox_SetCharacter_Max(_In_ unsigned long ulCharacter);
 			void __vectorcall InputImage_Size(_In_ long lHeightA, _In_ long lWidthA);
@@ -293,8 +292,8 @@ namespace RePag
 			void __vectorcall COTableV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowsName, _In_ unsigned int uiIDElementA,
 																 _In_ unsigned long ulRow_Worksheet, _In_  unsigned char ucColumns, _In_ STDeviceResources* pstDeviceResourcesA);
 			VMEMORY __vectorcall COFreiV(void);
-			void __vectorcall Column(_In_ unsigned char ucColumn, _In_z_ const char* pcLable, _In_ long lWidth, _In_ unsigned char ucTextAlignment,
-															 _In_ unsigned char ucFieldTyp);
+			void __vectorcall Column(_In_ unsigned char ucColoumn, _In_z_ const char* pcLabel, _In_ long lWidth,
+															 _In_ unsigned short usFormat, _In_ unsigned char ucFieldTyp);
 
 		};
 		//---------------------------------------------------------------------------------------------------------------------------------------
